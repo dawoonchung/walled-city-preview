@@ -1,6 +1,6 @@
 # Kowloon Walled City (1947–1993) — Live Interactive Preview
 
-**Live Preview:** https://dawoonchung.github.io/walled-city-preview/
+**Live Preview:** https://dawoonchung.com/walled-city-preview/
 
 Interactive 2.5D Isometric & Top-Down web preview of the deterministic urban morphology and economic simulation engine (`walled-city`), featuring:
 

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Walled City Morphology Engine — Interactive Replay &amp; Counterfactual Workbench</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-DpADBly4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DpE3Ap7x.css">
+  </head>
+  <body>
+    <div id="app" class="workbench">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <polygon points="12,2 22,7.5 12,13 2,7.5" fill="#f59e0b" fill-opacity="0.88" />
+              <polygon points="2,7.5 12,13 12,22 2,16.5" fill="#d97706" fill-opacity="0.72" />
+              <polygon points="22,7.5 12,13 12,22 22,16.5" fill="#22d3ee" fill-opacity="0.58" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Walled City Morphology Engine</h1>
+            <span id="scenario-subtitle" class="brand-subtitle">Urban Morphology &amp; Economic Telemetry</span>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="control-group">
+            <label for="scenario-select" class="control-label">Scenario</label>
+            <select id="scenario-select" class="select-input" aria-label="Select city scenario"></select>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Projection</span>
+            <div class="segmented" role="group" aria-label="View projection">
+              <button type="button" class="seg-btn active" data-view="isometric" id="btn-view-iso">2.5D Iso</button>
+              <button type="button" class="seg-btn" data-view="topdown" id="btn-view-top">Top-Down</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Heatmap Lens</span>
+            <div class="segmented" role="group" aria-label="Heatmap lens">
+              <button type="button" class="seg-btn active" data-lens="height">Height</button>
+              <button type="button" class="seg-btn" data-lens="stress">Stress</button>
+              <button type="button" class="seg-btn" data-lens="informal">Informal</button>
+              <button type="button" class="seg-btn" data-lens="rent">Rent</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="btn-toggle-left" title="Toggle Controls &amp; Inspector Panel">
+            Controls
+          </button>
+          <button type="button" class="icon-btn" id="btn-toggle-right" title="Toggle Telemetry &amp; Events Panel">
+            Telemetry
+          </button>
+          <button type="button" class="btn-reset" id="btn-reset" title="Reset scenario to initial year and baseline parameters">
+            Reset
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 3-Column Workspace -->
+      <main class="workspace" id="workspace">
+        <!-- Left Panel: Counterfactual Branching, KPIs & Parcel Inspector -->
+        <aside class="panel panel-left" id="panel-left" aria-label="Counterfactual Controls and Parcel Inspector">
+          <section class="panel-section">
+            <div class="section-header">
+              <h2>Counterfactual Branch</h2>
+              <span class="status-pill status-baseline" id="branch-status-pill">Baseline</span>
+            </div>
+
+            <div class="branch-banner hidden" id="branch-banner">
+              <div class="branch-banner-title" id="branch-banner-title">Branched at 1965-01</div>
+              <div class="branch-banner-pills" id="branch-banner-pills"></div>
+            </div>
+
+            <div class="slider-stack">
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="slider-height-cap">Height Cap</label>
+                  <span class="mono slider-val" id="val-height-cap">14 F</span>
+                </div>
+                <input type="range" id="slider-height-cap" min="4" max="40" step="1" value="14" />
+                <div class="slider-bounds">
+                  <span>4F</span>
+                  <span class="baseline-hint" id="base-hint-height-cap">Base: 14F</span>
+                  <span>40F</span>
+                </div>
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="slider-enforcement">Enforcement Strictness</label>
+                  <span class="mono slider-val" id="val-enforcement">15%</span>
+                </div>
+                <input type="range" id="slider-enforcement" min="0" max="100" step="1" value="15" />
+                <div class="slider-bounds">
+                  <span>0%</span>
+                  <span class="baseline-hint" id="base-hint-enforcement">Base: 15%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="slider-migration">Migration Rate Multiplier</label>
+                  <span class="mono slider-val" id="val-migration">1.00×</span>
+                </div>
+                <input type="range" id="slider-migration" min="0.2" max="2.5" step="0.05" value="1.0" />
+                <div class="slider-bounds">
+                  <span>0.2×</span>
+                  <span class="baseline-hint">Base: 1.00×</span>
+                  <span>2.5×</span>
+                </div>
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="slider-utility">Utility Capacity Multiplier</label>
+                  <span class="mono slider-val" id="val-utility">1.00×</span>
+                </div>
+                <input type="range" id="slider-utility" min="0.5" max="2.5" step="0.05" value="1.0" />
+                <div class="slider-bounds">
+                  <span>0.5×</span>
+                  <span class="baseline-hint">Base: 1.00×</span>
+                  <span>2.5×</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="branch-actions">
+              <button type="button" class="btn-primary" id="btn-branch">
+                Branch History From <span class="mono" id="btn-branch-date">1947-01</span>
+              </button>
+              <button type="button" class="btn-secondary" id="btn-revert" disabled>
+                Revert to Baseline
+              </button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-header">
+              <h2>City Telemetry &amp; Deltas</h2>
+              <span class="section-meta mono" id="kpi-date-tag">1947-01</span>
+            </div>
+            <div class="kpi-grid" id="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-label">Population</span>
+                <span class="kpi-value mono" id="kpi-pop">—</span>
+                <span class="kpi-delta mono" id="kpi-pop-delta">Baseline</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Mean Floors</span>
+                <span class="kpi-value mono" id="kpi-floors">—</span>
+                <span class="kpi-delta mono" id="kpi-floors-delta">Cap: —</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Informal Ratio</span>
+                <span class="kpi-value mono" id="kpi-informal">—</span>
+                <span class="kpi-delta mono" id="kpi-informal-delta">Baseline</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Mean Stress</span>
+                <span class="kpi-value mono" id="kpi-stress">—</span>
+                <span class="kpi-delta mono" id="kpi-stress-delta">Overloaded: 0</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Daylight Score</span>
+                <span class="kpi-value mono" id="kpi-daylight">—</span>
+                <span class="kpi-delta mono" id="kpi-daylight-delta">Baseline</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Density / ha</span>
+                <span class="kpi-value mono" id="kpi-density">—</span>
+                <span class="kpi-delta mono" id="kpi-density-delta">Sat: —</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel-section inspector-section">
+            <div class="section-header">
+              <h2>Parcel Inspector</h2>
+              <button type="button" class="link-btn hidden" id="btn-clear-parcel">Clear</button>
+            </div>
+            <div id="parcel-inspector" class="inspector-empty">
+              Click any parcel on the map to inspect structural load, informal area, utilities, and micro-facilities.
+            </div>
+          </section>
+        </aside>
+
+        <!-- Center Viewport + Timeline Scrubber Dock -->
+        <section class="viewport-column" aria-label="City Spatial Simulation Viewport">
+          <div class="canvas-stage" id="canvas-stage">
+            <canvas id="city-canvas" aria-label="Interactive city morphology canvas"></canvas>
+
+            <!-- Top-Left Viewport Overlay -->
+            <div class="hud hud-top-left">
+              <div class="hud-title-row">
+                <span class="hud-scenario-name" id="hud-scenario-name">Loading…</span>
+                <span class="hud-branch-badge hidden" id="hud-branch-badge">COUNTERFACTUAL</span>
+              </div>
+              <div class="hud-meta mono" id="hud-scenario-meta">—</div>
+              <div class="hud-active-shocks" id="hud-active-shocks"></div>
+            </div>
+
+            <!-- Top-Right Compass, Scale & Camera Controls -->
+            <div class="hud hud-top-right">
+              <div class="compass-badge" title="Grid orientation">
+                <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+                  <circle cx="14" cy="14" r="12" stroke="#334155" stroke-width="1.2" fill="#0d1117" fill-opacity="0.7" />
+                  <polygon points="14,4 17,14 14,12 11,14" fill="#f59e0b" />
+                  <polygon points="14,24 17,14 14,16 11,14" fill="#64748b" />
+                </svg>
+                <div class="compass-text mono">
+                  <span>N</span>
+                  <span id="hud-scale-label">10×10m</span>
+                </div>
+              </div>
+              <div class="zoom-controls" aria-label="Camera zoom controls">
+                <button type="button" class="zoom-btn" id="btn-zoom-in" title="Zoom In">+</button>
+                <button type="button" class="zoom-btn" id="btn-zoom-out" title="Zoom Out">−</button>
+                <button type="button" class="zoom-btn" id="btn-zoom-fit" title="Fit City to View">Fit</button>
+              </div>
+            </div>
+
+            <!-- Bottom-Left Heatmap Legend Overlay -->
+            <div class="hud hud-bottom-left" id="legend-overlay">
+              <div class="legend-title" id="legend-title">Building Height</div>
+              <div class="legend-bar" id="legend-bar"></div>
+              <div class="legend-ticks mono">
+                <span id="legend-min">0F</span>
+                <span id="legend-mid">7F</span>
+                <span id="legend-max">14F+</span>
+              </div>
+              <div class="legend-keys">
+                <span class="legend-key"><i class="swatch swatch-heritage"></i>Heritage</span>
+                <span class="legend-key"><i class="swatch swatch-informal"></i>Informal</span>
+                <span class="legend-key"><i class="swatch swatch-overload"></i>Stress &gt;1.0</span>
+              </div>
+            </div>
+
+            <!-- Floating Hover Tooltip -->
+            <div class="map-tooltip hidden" id="map-tooltip" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Bottom Timeline Scrubber Dock -->
+          <div class="timeline-dock" aria-label="Simulation Timeline Controls">
+            <div class="timeline-top-row">
+              <div class="transport-controls">
+                <button type="button" class="transport-btn" id="btn-step-back" title="Step -1 month (Left Arrow)">◀</button>
+                <button type="button" class="transport-btn transport-play" id="btn-play" title="Play / Pause (Space)">▶</button>
+                <button type="button" class="transport-btn" id="btn-step-fwd" title="Step +1 month (Right Arrow)">▶|</button>
+
+                <div class="speed-group" role="group" aria-label="Playback speed">
+                  <button type="button" class="speed-btn" data-speed="1">1×</button>
+                  <button type="button" class="speed-btn active" data-speed="4">4×</button>
+                  <button type="button" class="speed-btn" data-speed="12">12×</button>
+                </div>
+              </div>
+
+              <div class="timeline-date-readout">
+                <span class="date-display mono" id="timeline-date">1947-01</span>
+                <span class="tick-display mono" id="timeline-tick">Tick 0 / 552</span>
+                <span class="branch-chip hidden" id="timeline-branch-chip">Branched @ 1965-01</span>
+              </div>
+
+              <div class="timeline-shortcuts mono">
+                <span>Space: Play</span>
+                <span>←/→: ±1mo</span>
+              </div>
+            </div>
+
+            <div class="scrubber-wrap">
+              <div class="scrubber-track-overlay">
+                <div class="scrubber-branch-fill hidden" id="scrubber-branch-fill"></div>
+                <div class="scrubber-branch-marker hidden" id="scrubber-branch-marker" title="Counterfactual branch point"></div>
+                <div class="scrubber-events" id="scrubber-events"></div>
+              </div>
+              <input
+                type="range"
+                id="timeline-scrubber"
+                class="scrubber-input"
+                min="0"
+                max="552"
+                step="1"
+                value="0"
+                aria-label="Simulation timeline scrubber"
+              />
+              <div class="scrubber-years mono" id="scrubber-years"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Panel: Live Telemetry Charts & Historical Event Log -->
+        <aside class="panel panel-right" id="panel-right" aria-label="Telemetry Charts and Historical Events">
+          <section class="panel-section charts-section">
+            <div class="section-header">
+              <h2>Live Telemetry</h2>
+              <div class="chart-mode-legend mono">
+                <span class="legend-dash" id="chart-legend-baseline">--- Base</span>
+                <span class="legend-solid hidden" id="chart-legend-cf">— Branch</span>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-head">
+                <span class="chart-title">Population &amp; Density</span>
+                <span class="chart-readout mono" id="chart-val-pop">—</span>
+              </div>
+              <canvas id="chart-pop" class="chart-canvas" height="108"></canvas>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-head">
+                <span class="chart-title">Mean / Max Floors vs. Cap</span>
+                <span class="chart-readout mono" id="chart-val-floors">—</span>
+              </div>
+              <canvas id="chart-floors" class="chart-canvas" height="108"></canvas>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-head">
+                <span class="chart-title">Informal % &amp; Structural Stress</span>
+                <span class="chart-readout mono" id="chart-val-stress">—</span>
+              </div>
+              <canvas id="chart-stress" class="chart-canvas" height="108"></canvas>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-head">
+                <span class="chart-title">Facilities &amp; Rent/Income</span>
+                <span class="chart-readout mono" id="chart-val-facilities">—</span>
+              </div>
+              <canvas id="chart-facilities" class="chart-canvas" height="108"></canvas>
+            </div>
+          </section>
+
+          <section class="panel-section events-section">
+            <div class="section-header">
+              <h2>Historical Event Log</h2>
+              <span class="section-meta mono" id="events-count">0 events</span>
+            </div>
+            <div class="events-feed" id="events-feed"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+  </body>
+</html>
